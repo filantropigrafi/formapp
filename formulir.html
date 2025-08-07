@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulir Pemesanan Filantropi Studio</title>
+  <!-- Load Font Awesome untuk ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Variabel CSS untuk skema warna */
+    :root {
+      --primary: #8b5e3c;
+      --primary-light: #a47148;
+      --secondary: #5a3e26;
+      --light: #fff8f0;
+      --lighter: #fefcf9;
+      --dark: #3e2c1c;
+      --accent: #c9a67a;
+      --success: #4caf50;
+      --warning: #ff9800;
+      --danger: #f44336;
+      --info: #2196F3;
+    }
+
+    /* Reset CSS dasar */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Gaya body */
+    body {
+      font-family: 'Segoe UI', 'Poppins', sans-serif;
+      line-height: 1.6;
+      background: var(--lighter);
+      color: var(--dark);
+      padding: 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start; /* Align to top for better scroll behavior */
+      min-height: 100vh;
+    }
+
+    /* Kontainer utama formulir */
+    .container {
+      max-width: 700px;
+      width: 100%;
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      margin-top: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Gaya judul */
+    h1 {
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    h1 i {
+      font-size: 2.2rem;
+      color: var(--secondary);
+    }
+
+    h2 {
+      color: var(--secondary);
+      margin-top: 1.5rem;
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 0.5rem;
+    }
+
+    /* Grup formulir */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    /* Baris formulir untuk layout 2 kolom */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Gaya label */
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--secondary);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.85rem;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(139, 94, 60, 0.2);
+    }
+
+    /* Grup input dengan ikon */
+    .input-group {
+      position: relative;
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+    }
+
+    .input-group input, .input-group select {
+      padding-left: 3rem;
+    }
+
+    /* Gaya tombol submit */
+    button {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(to right, var(--primary), var(--primary-light));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, var(--secondary), var(--primary));
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Notifikasi pop-up */
+    .notification {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: var(--success);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      z-index: 1001;
+      transform: translateX(120%);
+      transition: transform 0.3s ease-out;
+    }
+
+    .notification.active {
+      transform: translateX(0);
+    }
+
+    .notification.error {
+      background: var(--danger);
+    }
+
+    .notification.warning {
+      background: var(--warning);
+    }
+
+    .notification i {
+      font-size: 1.25rem;
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1002;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s;
+    }
+
+    .loading-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .spinner {
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-left-color: var(--primary);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+    }
+
+    .loading-text {
+      margin-top: 1rem;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Gaya untuk bagian yang disembunyikan secara kondisional */
+    .conditional-fields {
+      display: none;
+      border: 1px dashed #eee;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      background-color: var(--lighter);
+    }
+
+    /* Modal Styling */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 650px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transform: translateY(20px);
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .modal.active .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-header h3 {
+      color: var(--primary);
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .modal-header .close-btn {
+      background: none;
+      border: none;
+      font-size: 2rem;
+      cursor: pointer;
+      color: var(--dark);
+      line-height: 1;
+      padding: 0;
+    }
+
+    .modal-body {
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .modal-body p {
+      margin-bottom: 1rem;
+    }
+
+    .modal-body strong {
+      color: var(--secondary);
+    }
+
+    .modal-body ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .modal-body ul li {
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .modal-body ul li:last-child {
+      border-bottom: none;
+    }
+
+    .modal-body ul li span:first-child {
+      font-weight: 600;
+      color: var(--secondary);
+      flex-basis: 40%;
+    }
+
+    .modal-body ul li span:last-child {
+      text-align: right;
+      flex-basis: 60%;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #eee;
+    }
+
+    .modal-footer button {
+      width: auto;
+      margin-top: 0;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+    }
+
+    .modal-footer button.secondary {
+      background: #f0f0f0;
+      color: var(--dark);
+      border: 1px solid #ddd;
+    }
+
+    .modal-footer button.secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .modal-footer button.primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .modal-footer button.primary:hover {
+      background: var(--primary-light);
+    }
+
+    /* Checkbox styling */
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      margin-top: 1.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      color: var(--dark);
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-right: 0.75rem;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      position: relative;
+      flex-shrink: 0; /* Prevent checkbox from shrinking */
+    }
+
+    .checkbox-group input[type="checkbox"]:checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .checkbox-group input[type="checkbox"]:checked::after {
+      content: '\2713'; /* Checkmark character */
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .checkbox-group label {
+      margin-bottom: 0;
+      cursor: pointer;
+      font-weight: normal;
+    }
+
+    .document-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      justify-content: center;
+    }
+
+    .document-buttons button {
+      width: auto;
+      flex: 1 1 auto; /* Allow buttons to grow and shrink */
+      max-width: 200px; /* Max width for each button */
+      margin-top: 0; /* Override default button margin-top */
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      background: var(--accent);
+      color: var(--dark);
+    }
+
+    .document-buttons button:hover {
+      background: var(--primary-light);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <!-- Notifikasi pop-up -->
+  <div id="notification" class="notification">
+    <i class="fas fa-check-circle"></i>
+    <span id="notification-message">Pemesanan berhasil dikirim!</span>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loadingText" class="loading-text">Mengirim pemesanan...</div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmationModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Konfirmasi Detail Pemesanan</h3>
+        <button class="close-btn" onclick="window.closeConfirmationModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Mohon periksa kembali detail pemesanan Anda sebelum melanjutkan:</p>
+        <ul id="confirmationDetails">
+          <!-- Details will be populated here by JavaScript -->
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary" onclick="window.closeConfirmationModal()">Perbaiki Data</button>
+        <button class="primary" onclick="window.confirmSendOrder()">Lanjut Kirim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms and Contract Modal -->
+  <div id="termsContractModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="termsContractTitle"></h3>
+        <button class="close-btn" onclick="window.closeTermsContractModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="termsContractContent">
+        <!-- Content will be populated here by JavaScript -->
+      </div>
+      <div class="modal-footer">
+        <button class="primary" onclick="window.closeTermsContractModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1><i class="fas fa-file-invoice"></i> Formulir Pemesanan Filantropi Studio</h1>
+    <p style="text-align: center; margin-bottom: 2rem; color: var(--dark);">
+      Silakan isi detail pemesanan Anda di bawah ini.
+    </p>
+
+    <form id="clientOrderForm">
+      <h2>Informasi Acara & Pemesan</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="waktuAcaraDate"><i class="far fa-calendar-alt"></i> Tanggal Acara</label>
+          <input type="date" id="waktuAcaraDate" required>
+        </div>
+        <div class="form-group" id="waktuAcaraTimeGroup">
+          <label for="waktuAcaraTime"><i class="far fa-clock"></i> Waktu Acara</label>
+          <input type="time" id="waktuAcaraTime">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="namaPemesan"><i class="fas fa-user"></i> Nama Pemesan</label>
+          <input type="text" id="namaPemesan" placeholder="Nama lengkap Anda" required>
+        </div>
+        <div class="form-group">
+          <label for="kategori"><i class="fas fa-tags"></i> Kategori Acara</label>
+          <select id="kategori" required onchange="window.filterPackagesByCategory(); window.toggleConditionalFields()">
+            <option value="">Pilih Kategori...</option>
+            <option value="wedding">Wedding</option>
+            <option value="prewedding">Prewedding</option>
+            <option value="engagement">Engagement</option>
+            <option value="event">Event</option>
+            <option value="wisuda">Wisuda</option>
+            <option value="corporate">Corporate</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="paketDipilih"><i class="fas fa-box-open"></i> Paket yang Dipilih</label>
+        <select id="paketDipilih" required onchange="window.handlePackageChangeClient()">
+          <option value="">Pilih Paket...</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="custom-price-group-client" style="display: none;">
+        <label for="customPriceClient"><i class="fas fa-tag"></i> Estimasi Harga (Jika Paket Lainnya)</label>
+        <input type="number" id="customPriceClient" placeholder="Estimasi harga" min="0">
+      </div>
+
+      <div class="form-group">
+        <label for="lokasi"><i class="fas fa-map-marker-alt"></i> Lokasi Acara</label>
+        <input type="text" id="lokasi" placeholder="Alamat lengkap lokasi acara" required>
+      </div>
+
+      <div class="form-group">
+        <label for="catatan"><i class="fas fa-sticky-note"></i> Catatan Khusus (misal: tema, preferensi)</label>
+        <textarea id="catatan" rows="3" placeholder="Detail tambahan yang perlu kami ketahui..."></textarea>
+      </div>
+
+      <!-- Conditional Fields for Wedding, Prewedding, Engagement -->
+      <div id="wpe-conditional-fields" class="conditional-fields">
+        <h2>Detail Mempelai & Kontak</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="namaMempelaiPria"><i class="fas fa-male"></i> Nama Mempelai Pria</label>
+            <input type="text" id="namaMempelaiPria" placeholder="Nama lengkap mempelai pria">
+          </div>
+          <div class="form-group">
+            <label for="namaMempelaiWanita"><i class="fas fa-female"></i> Nama Mempelai Wanita</label>
+            <input type="text" id="namaMempelaiWanita" placeholder="Nama lengkap mempelai wanita">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="sosmedPria"><i class="fas fa-share-alt"></i> Sosial Media Pria</label>
+            <input type="text" id="sosmedPria" placeholder="Instagram, TikTok, dll.">
+          </div>
+          <div class="form-group">
+            <label for="sosmedWanita"><i class="fas fa-share-alt"></i> Sosial Media Wanita</label>
+            <input type="text" id="sosmedWanita" placeholder="Instagram, TikTok, dll.">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="kontakAcara"><i class="fas fa-phone"></i> Kontak yang bisa dihubungi saat acara</label>
+          <input type="text" id="kontakAcara" placeholder="Nomor telepon atau email">
+        </div>
+      </div>
+
+      <h2>Data Pelengkap Lainnya</h2>
+      <div class="form-group">
+        <label for="additionalInfo"><i class="fas fa-info-circle"></i> Informasi Tambahan (misal: kontak, preferensi waktu, dll.)</label>
+        <textarea id="additionalInfo" rows="5" placeholder="Masukkan detail kontak Anda (telepon/email), preferensi waktu, atau informasi lain yang relevan."></textarea>
+      </div>
+
+      <div class="document-buttons">
+        <button type="button" onclick="window.showTermsContractModal('terms')"><i class="fas fa-file-alt"></i> Syarat & Ketentuan</button>
+        <button type="button" onclick="window.showTermsContractModal('agreement')"><i class="fas fa-handshake"></i> Lembar Persetujuan</button>
+        <button type="button" onclick="window.showTermsContractModal('contract')"><i class="fas fa-file-contract"></i> Perjanjian Kontrak</button>
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="agreeCheckbox">
+        <label for="agreeCheckbox">Saya menyetujui semua Syarat dan Ketentuan, Lembar Persetujuan, dan Perjanjian Kontrak.</label>
+      </div>
+
+      <button type="submit" id="submitOrderBtn" disabled><i class="fas fa-paper-plane"></i> Kirim Pemesanan</button>
+    </form>
+  </div>
+
+  <script type="module">
+    // Impor modul Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Variabel Firebase (gunakan konfigurasi yang sama dengan aplikasi utama Anda)
+    let app;
+    let db;
+    let auth;
+    let userId;
+    let currentOrderData = {}; // Variabel untuk menyimpan data pesanan sementara sebelum dikirim
+
+    // Konfigurasi Firebase Anda (PASTIKAN INI SAMA DENGAN APLIKASI UTAMA)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBN3YiPZTcbefhriA0e206OmLDJAG4UUb4",
+      authDomain: "reportorder-c6e20.firebaseapp.com",
+      projectId: "reportorder-c6e20",
+      storageBucket: "reportorder-c6e20.firebasestorage.app",
+      messagingSenderId: "252510413738",
+      appId: "1:252510413738:web:da42bd293854b5abec01d3",
+      measurementId: "G-WG460X89VK"
+    };
+
+    // Global variables from Canvas environment (hanya untuk appId, auth token tidak relevan untuk form klien anonim)
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    // Data paket dan pemetaan kategori
+    const packageData = {
+      "excellent": { name: "Excellent", harga: 5600000, produksi: 500000, penjelasan: "Studio + Cetak", categories: ["wedding", "event", "corporate"] },
+      "great": { name: "Great", harga: 4500000, produksi: 700000, penjelasan: "Outdoor + Album", categories: ["wedding", "event", "corporate"] },
+      "favorite": { name: "Favorite", harga: 3500000, produksi: 900000, penjelasan: "Full Day Coverage + Album Premium", categories: ["wedding", "event"] },
+      "best": { name: "Best", harga: 2300000, produksi: 900000, penjelasan: "Half Day Coverage", categories: ["wedding", "event", "wisuda"] },
+      "prewedd-simple": { name: "Prewedd Simple", harga: 1300000, produksi: 900000, penjelasan: "Prewedding Simple", categories: ["prewedding"] },
+      "prewedd-double": { name: "Prewedd Double", harga: 1750000, produksi: 900000, penjelasan: "Prewedding Double", categories: ["prewedding"] },
+      "engagement": { name: "Engagement", harga: 1000000, produksi: 500000, penjelasan: "Engagement Session", categories: ["engagement"] },
+      "custom": { name: "Lainnya (Akan Dikonfirmasi)", harga: 0, produksi: 0, penjelasan: "Paket Custom (Harga akan dikonfirmasi)", categories: ["custom"] }
+    };
+
+    const categoriesMapping = {
+      "wedding": ["excellent", "great", "favorite", "best"],
+      "prewedding": ["prewedd-simple", "prewedd-double"],
+      "engagement": ["engagement"],
+      "event": ["excellent", "great", "favorite", "best"],
+      "wisuda": ["best"],
+      "corporate": ["excellent", "great"],
+      "custom": ["custom"]
+    };
+
+    /**
+     * Menampilkan notifikasi pop-up.
+     * @param {string} message - Pesan yang akan ditampilkan.
+     * @param {string} type - Tipe notifikasi ('success', 'error', 'warning').
+     */
+    function showNotification(message, type = 'success') {
+      const notification = document.getElementById('notification');
+      const notificationMessage = document.getElementById('notification-message');
+
+      notification.className = `notification ${type}`;
+      notificationMessage.textContent = message;
+      const icon = notification.querySelector('i');
+      if (type === 'error') {
+        icon.className = 'fas fa-exclamation-circle';
+      } else if (type === 'warning') {
+        icon.className = 'fas fa-exclamation-triangle';
+      } else {
+        icon.className = 'fas fa-check-circle';
+      }
+
+      notification.classList.add('active');
+      setTimeout(() => {
+        notification.classList.remove('active');
+      }, 3000);
+    }
+
+    /**
+     * Menampilkan overlay loading.
+     * @param {string} message - Pesan yang akan ditampilkan di overlay loading.
+     */
+    function showLoadingOverlay(message = 'Mengirim pemesanan...') {
+      document.getElementById('loadingText').textContent = message;
+      document.getElementById('loadingOverlay').classList.add('active');
+    }
+
+    /**
+     * Menyembunyikan overlay loading.
+     */
+    function hideLoadingOverlay() {
+      document.getElementById('loadingOverlay').classList.remove('active');
+    }
+
+    /**
+     * Memfilter dan mengisi dropdown paket berdasarkan kategori yang dipilih.
+     */
+    window.filterPackagesByCategory = function() {
+      const categorySelect = document.getElementById('kategori');
+      const packageSelect = document.getElementById('paketDipilih');
+      const customPriceGroup = document.getElementById('custom-price-group-client');
+      const selectedCategory = categorySelect.value;
+
+      // Bersihkan opsi paket yang ada
+      packageSelect.innerHTML = '<option value="">Pilih Paket...</option>';
+
+      // Sembunyikan grup harga custom secara default
+      customPriceGroup.style.display = 'none';
+
+      if (selectedCategory) {
+        const packagesInSelectedCategory = categoriesMapping[selectedCategory];
+        if (packagesInSelectedCategory) {
+          packagesInSelectedCategory.forEach(packageKey => {
+            const pkg = packageData[packageKey];
+            if (pkg) {
+              const option = document.createElement('option');
+              option.value = packageKey;
+              option.textContent = pkg.name; // Hanya menampilkan nama paket
+              // Simpan data harga dan produksi di dataset untuk pengambilan nanti
+              option.dataset.harga = pkg.harga;
+              option.dataset.produksi = pkg.produksi;
+              option.dataset.penjelasan = pkg.penjelasan;
+              option.dataset.kategori = selectedCategory; // Simpan kategori di dataset
+              packageSelect.appendChild(option);
+            }
+          });
+        }
+      }
+    }
+
+    /**
+     * Menangani perubahan paket yang dipilih (untuk menampilkan/menyembunyikan input harga custom).
+     */
+    window.handlePackageChangeClient = function() {
+      const packageSelect = document.getElementById('paketDipilih');
+      const customPriceGroup = document.getElementById('custom-price-group-client');
+
+      // Tampilkan input harga custom hanya jika paket "custom" dipilih
+      if (packageSelect.value === 'custom') {
+        customPriceGroup.style.display = 'block';
+      } else {
+        customPriceGroup.style.display = 'none';
+      }
+    }
+
+    /**
+     * Mengatur visibilitas bidang kondisional berdasarkan kategori yang dipilih.
+     */
+    window.toggleConditionalFields = function() {
+      const categorySelect = document.getElementById('kategori');
+      const selectedCategory = categorySelect.value;
+
+      const wpeFields = document.getElementById('wpe-conditional-fields');
+      const waktuAcaraTimeGroup = document.getElementById('waktuAcaraTimeGroup');
+
+      // Reset semua bidang kondisional
+      wpeFields.style.display = 'none';
+      waktuAcaraTimeGroup.style.display = 'none'; // Sembunyikan waktu secara default
+
+      // Tampilkan bidang yang relevan berdasarkan kategori
+      if (["wedding", "prewedding", "engagement"].includes(selectedCategory)) {
+        wpeFields.style.display = 'block';
+        waktuAcaraTimeGroup.style.display = 'block'; // Tampilkan waktu untuk kategori ini
+      }
+      // Untuk kategori lain, bidang tambahan umum (additionalInfo) sudah cukup
+      // dan bidang WPE serta waktu akan tetap tersembunyi.
+    }
+
+    /**
+     * Mendapatkan harga paket yang dipilih.
+     * @returns {number} Harga paket.
+     */
+    function getHargaPaketClient() {
+      const packageSelect = document.getElementById('paketDipilih');
+      const selectedPackageKey = packageSelect.value;
+
+      if (selectedPackageKey === 'custom') {
+        return parseInt(document.getElementById('customPriceClient').value) || 0;
+      }
+      return packageData[selectedPackageKey] ? packageData[selectedPackageKey].harga : 0;
+    }
+
+    /**
+     * Mendapatkan biaya produksi paket yang dipilih.
+     * @returns {number} Biaya produksi.
+     */
+    function getBiayaProduksiClient() {
+      const packageSelect = document.getElementById('paketDipilih');
+      const selectedPackageKey = packageSelect.value;
+
+      return packageData[selectedPackageKey] ? packageData[selectedPackageKey].produksi : 0;
+    }
+
+    /**
+     * Mendapatkan penjelasan produksi paket yang dipilih.
+     * @returns {string} Penjelasan produksi.
+     */
+    function getPenjelasanProduksiClient() {
+      const packageSelect = document.getElementById('paketDipilih');
+      const selectedPackageKey = packageSelect.value;
+
+      return packageData[selectedPackageKey] ? packageData[selectedPackageKey].penjelasan : '';
+    }
+
+    /**
+     * Memformat angka menjadi format Rupiah.
+     * @param {number} amount - Jumlah uang.
+     * @returns {string} String yang diformat dalam Rupiah.
+     */
+    function formatRupiah(amount) {
+      return 'Rp' + (amount || 0).toLocaleString('id-ID');
+    }
+
+    /**
+     * Memformat string tanggal menjadi tampilan yang lebih mudah dibaca.
+     * @param {string} dateString - String tanggal (misal: 'YYYY-MM-DD').
+     * @returns {string} Tanggal yang diformat.
+     */
+    function formatDateDisplay(dateString) {
+      if (!dateString) return '-';
+      const date = new Date(dateString);
+      return date.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    /**
+     * Memformat string waktu menjadi tampilan yang lebih mudah dibaca.
+     * @param {string} timeString - String waktu (misal: 'HH:MM').
+     * @returns {string} Waktu yang diformat.
+     */
+    function formatTimeDisplay(timeString) {
+      if (!timeString) return '-';
+      return timeString; // Format HH:MM sudah cukup
+    }
+
+    /**
+     * Menampilkan modal konfirmasi dengan detail data yang telah diisi klien.
+     */
+    async function showConfirmationModal() {
+      const modal = document.getElementById('confirmationModal');
+      const detailsList = document.getElementById('confirmationDetails');
+      detailsList.innerHTML = ''; // Bersihkan detail sebelumnya
+
+      // Kumpulkan data dari formulir
+      const waktuAcaraDate = document.getElementById('waktuAcaraDate').value;
+      const waktuAcaraTime = document.getElementById('waktuAcaraTime').value;
+      const namaPemesan = document.getElementById('namaPemesan').value;
+      const kategori = document.getElementById('kategori').value;
+      const paket = document.getElementById('paketDipilih').value;
+      const lokasi = document.getElementById('lokasi').value;
+      const catatan = document.getElementById('catatan').value;
+      const additionalInfo = document.getElementById('additionalInfo').value;
+
+      // Data kondisional
+      const namaMempelaiPria = document.getElementById('namaMempelaiPria').value;
+      const namaMempelaiWanita = document.getElementById('namaMempelaiWanita').value;
+      const sosmedPria = document.getElementById('sosmedPria').value;
+      const sosmedWanita = document.getElementById('sosmedWanita').value;
+      const kontakAcara = document.getElementById('kontakAcara').value;
+
+      // Buat objek data sementara untuk ditampilkan
+      const tempOrderData = {
+        "Tanggal Acara": formatDateDisplay(waktuAcaraDate),
+        "Waktu Acara": waktuAcaraTimeGroup.style.display === 'block' ? formatTimeDisplay(waktuAcaraTime) : '-',
+        "Nama Pemesan": namaPemesan,
+        "Kategori Acara": kategori.charAt(0).toUpperCase() + kategori.slice(1), // Kapitalisasi awal
+        "Paket Dipilih": packageData[paket] ? packageData[paket].name : 'N/A',
+        "Lokasi Acara": lokasi,
+        "Catatan Khusus": catatan || '-',
+      };
+
+      // Tambahkan detail kondisional jika relevan
+      if (["wedding", "prewedding", "engagement"].includes(kategori)) {
+        tempOrderData["Nama Mempelai Pria"] = namaMempelaiPria || '-';
+        tempOrderData["Nama Mempelai Wanita"] = namaMempelaiWanita || '-';
+        tempOrderData["Sosial Media Pria"] = sosmedPria || '-';
+        tempOrderData["Sosial Media Wanita"] = sosmedWanita || '-';
+        tempOrderData["Kontak Saat Acara"] = kontakAcara || '-';
+      }
+      tempOrderData["Informasi Tambahan Klien"] = additionalInfo || '-';
+
+
+      // Populate the list
+      for (const [label, value] of Object.entries(tempOrderData)) {
+        const listItem = document.createElement('li');
+        listItem.innerHTML = `<span>${label}:</span> <span>${value}</span>`;
+        detailsList.appendChild(listItem);
+      }
+
+      modal.classList.add('active');
+    }
+
+    /**
+     * Menutup modal konfirmasi.
+     */
+    window.closeConfirmationModal = function() {
+      document.getElementById('confirmationModal').classList.remove('active');
+    }
+
+    /**
+     * Mengirim data pesanan ke Firestore setelah konfirmasi.
+     */
+    window.confirmSendOrder = async function() {
+      window.closeConfirmationModal(); // Tutup modal konfirmasi
+      showLoadingOverlay('Mengirim pemesanan...');
+
+      // Kumpulkan data lagi dari formulir (pastikan data terbaru)
+      const waktuAcaraDate = document.getElementById('waktuAcaraDate').value;
+      const waktuAcaraTime = document.getElementById('waktuAcaraTime').value;
+      let waktuAcaraCombined = waktuAcaraDate;
+
+      if (waktuAcaraTime && ["wedding", "prewedding", "engagement"].includes(document.getElementById('kategori').value)) {
+        waktuAcaraCombined = `${waktuAcaraDate}T${waktuAcaraTime}:00`;
+      }
+
+      const namaPemesan = document.getElementById('namaPemesan').value;
+      const kategori = document.getElementById('kategori').value;
+      const paket = document.getElementById('paketDipilih').value;
+      const hargaPaket = getHargaPaketClient();
+      const lokasi = document.getElementById('lokasi').value;
+      const catatan = document.getElementById('catatan').value;
+      const additionalInfo = document.getElementById('additionalInfo').value;
+      const biayaProduksi = getBiayaProduksiClient();
+      const penjelasanProduksi = getPenjelasanProduksiClient();
+
+      const namaMempelaiPria = document.getElementById('namaMempelaiPria').value;
+      const namaMempelaiWanita = document.getElementById('namaMempelaiWanita').value;
+      const sosmedPria = document.getElementById('sosmedPria').value;
+      const sosmedWanita = document.getElementById('sosmedWanita').value;
+      const kontakAcara = document.getElementById('kontakAcara').value;
+
+      const allAdditionalInfo = [];
+      if (additionalInfo) {
+        allAdditionalInfo.push({ description: 'Informasi Tambahan Klien', info: additionalInfo });
+      }
+      if (namaMempelaiPria) {
+        allAdditionalInfo.push({ description: 'Nama Mempelai Pria', info: namaMempelaiPria });
+      }
+      if (namaMempelaiWanita) {
+        allAdditionalInfo.push({ description: 'Nama Mempelai Wanita', info: namaMempelaiWanita });
+      }
+      if (sosmedPria) {
+        allAdditionalInfo.push({ description: 'Sosial Media Pria', info: sosmedPria });
+      }
+      if (sosmedWanita) {
+        allAdditionalInfo.push({ description: 'Sosial Media Wanita', info: sosmedWanita });
+      }
+      if (kontakAcara) {
+        allAdditionalInfo.push({ description: 'Kontak Saat Acara', info: kontakAcara });
+      }
+
+      const orderData = {
+        waktu: waktuAcaraCombined,
+        nama: namaPemesan,
+        kategori: kategori,
+        paket: paket,
+        hargaPaket: hargaPaket,
+        diskon: 0,
+        hargaSetelahDiskon: hargaPaket,
+        lokasi: lokasi,
+        catatan: catatan,
+        dp: 0,
+        statusPembayaran: 'belum',
+        orderStatus: 'menunggu_konfirmasi',
+        biayaTK: 0,
+        biayaTambahan: JSON.stringify(allAdditionalInfo),
+        totalBiayaTambahan: 0,
+        biayaProduksi: biayaProduksi,
+        penjelasanProduksi: penjelasanProduksi,
+        namaFotografer: '',
+        namaVideografer: '',
+        namaAsisten: '',
+        fotografer: 0,
+        videografer: 0,
+        asisten: 0,
+        alat: 0,
+        fotograferTipe: 'jasa',
+        videograferTipe: 'jasa',
+        createdAt: new Date().toISOString(),
+        userId: userId
+      };
+
+      orderData.sisa = orderData.hargaSetelahDiskon - orderData.dp;
+      orderData.keuntungan = orderData.hargaSetelahDiskon - orderData.biayaProduksi - orderData.biayaTK - orderData.totalBiayaTambahan;
+
+      try {
+        if (!auth.currentUser) {
+          await signInAnonymously(auth);
+          userId = auth.currentUser.uid;
+          console.log("Signed in anonymously for client form. User ID:", userId);
+        }
+
+        await addDoc(collection(db, `artifacts/${appId}/users/${userId}/orders`), orderData);
+        showNotification('Pemesanan Anda berhasil dikirim! Kami akan segera menghubungi Anda.');
+        document.getElementById('clientOrderForm').reset();
+        document.getElementById('custom-price-group-client').style.display = 'none';
+        document.getElementById('agreeCheckbox').checked = false; // Reset checkbox
+        document.getElementById('submitOrderBtn').disabled = true; // Disable button
+        window.filterPackagesByCategory();
+        window.toggleConditionalFields();
+      } catch (e) {
+        console.error("Error submitting client order: ", e);
+        showNotification('Gagal mengirim pemesanan. Silakan coba lagi nanti.', 'error');
+      } finally {
+        hideLoadingOverlay();
+      }
+    }
+
+    /**
+     * Mengatur konten dan menampilkan modal Syarat & Ketentuan, Lembar Persetujuan, atau Perjanjian Kontrak.
+     * @param {string} type - Tipe dokumen ('terms', 'agreement', 'contract').
+     */
+    window.showTermsContractModal = function(type) {
+      const modal = document.getElementById('termsContractModal');
+      const titleElement = document.getElementById('termsContractTitle');
+      const contentElement = document.getElementById('termsContractContent');
+      let title = '';
+      let content = '';
+
+      const namaPemesan = document.getElementById('namaPemesan').value || "[Nama Pemesan]";
+      const waktuAcaraDate = document.getElementById('waktuAcaraDate').value;
+      const waktuAcaraTime = document.getElementById('waktuAcaraTime').value;
+      const kategori = document.getElementById('kategori').value;
+      const paket = document.getElementById('paketDipilih').value;
+      const lokasi = document.getElementById('lokasi').value || "[Lokasi Acara]";
+
+      const formattedDate = formatDateDisplay(waktuAcaraDate);
+      const formattedTime = waktuAcaraTimeGroup.style.display === 'block' ? formatTimeDisplay(waktuAcaraTime) : '';
+      const selectedPackageName = packageData[paket] ? packageData[paket].name : "[Paket Layanan]";
+
+      switch (type) {
+        case 'terms':
+          title = 'Syarat & Ketentuan Layanan';
+          content = `
+            <p><strong>1. Ketentuan Umum:</strong> Layanan fotografi dan videografi disediakan oleh Filantropi Studio sesuai dengan detail pesanan yang disepakati.</p>
+            <p><strong>2. Pembayaran:</strong> Pembayaran DP diperlukan untuk konfirmasi pemesanan. Sisa pembayaran akan diatur sesuai kesepakatan.</p>
+            <p><strong>3. Pembatalan:</strong> Pembatalan oleh klien dapat mengakibatkan hilangnya DP. Pembatalan oleh Filantropi Studio akan mengembalikan seluruh pembayaran.</p>
+            <p><strong>4. Hak Cipta:</strong> Filantropi Studio memegang hak cipta atas semua materi yang dihasilkan. Klien diberikan lisensi penggunaan pribadi.</p>
+            <p><strong>5. Penggunaan Portofolio:</strong> Filantropi Studio berhak menggunakan hasil karya untuk tujuan promosi dan portofolio, kecuali ada perjanjian tertulis sebaliknya.</p>
+            <p><strong>6. Force Majeure:</strong> Filantropi Studio tidak bertanggung jawab atas kegagalan layanan karena keadaan di luar kendali wajar (bencana alam, pandemi, dll.).</p>
+            <p><strong>7. Perubahan Jadwal:</strong> Perubahan jadwal harus dikomunikasikan setidaknya 7 hari sebelum acara. Ketersediaan tim tidak dijamin untuk perubahan mendadak.</p>
+            <p><strong>8. Kerusakan Peralatan:</strong> Klien bertanggung jawab atas kerusakan peralatan Filantropi Studio yang disebabkan oleh kelalaian klien atau tamu klien.</p>
+            <p><strong>9. Ketersediaan Lokasi:</strong> Klien bertanggung jawab untuk memastikan semua izin dan akses lokasi telah diperoleh.</p>
+            <p><strong>10. Privasi Data:</strong> Data pribadi klien akan dijaga kerahasiaannya dan hanya digunakan untuk keperluan layanan ini.</p>
+            <p>Dengan melanjutkan pemesanan, Anda dianggap telah membaca dan menyetujui syarat dan ketentuan ini.</p>
+          `;
+          break;
+        case 'agreement':
+          title = 'Lembar Persetujuan Klien';
+          content = `
+            <p>Dengan ini, saya, <strong>${namaPemesan}</strong>, menyatakan persetujuan saya terhadap hal-hal berikut terkait pemesanan layanan fotografi/videografi dari Filantropi Studio:</p>
+            <ul>
+              <li>Saya telah membaca dan memahami Syarat & Ketentuan Layanan Filantropi Studio.</li>
+              <li>Saya setuju dengan detail paket layanan yang telah saya pilih.</li>
+              <li>Saya memberikan izin kepada Filantropi Studio untuk melakukan sesi pemotretan/videografi pada tanggal dan lokasi yang telah disepakati.</li>
+              <li>Saya memahami bahwa hasil akhir akan sesuai dengan standar kualitas Filantropi Studio.</li>
+              <li>Saya setuju untuk memberikan akses yang memadai kepada tim Filantropi Studio di lokasi acara.</li>
+              <li>Saya memahami kebijakan pembayaran dan pembatalan yang berlaku.</li>
+              <li>Saya memberikan izin kepada Filantropi Studio untuk menggunakan sebagian hasil karya (foto/video) untuk keperluan portofolio dan promosi, kecuali ada kesepakatan tertulis sebelumnya.</li>
+            </ul>
+            <p>Persetujuan ini berlaku efektif sejak tanggal pengiriman formulir pemesanan ini.</p>
+          `;
+          break;
+        case 'contract':
+          title = 'Perjanjian Kontrak Layanan';
+          content = `
+            <p><strong>PERJANJIAN KONTRAK LAYANAN FOTOGRAFI & VIDEOGRAFI</strong></p>
+            <p>Antara:</p>
+            <p><strong>FILANTROPI STUDIO</strong><br>
+            Jl. Contoh No. 123, Kota Anda<br>
+            (Selanjutnya disebut "Penyedia Jasa")</p>
+            <p>Dengan:</p>
+            <p><strong>Nama Pemesan:</strong> ${namaPemesan}<br>
+            (Selanjutnya disebut "Klien")</p>
+            <p><strong>Detail Layanan:</strong></p>
+            <ul>
+              <li><strong>Tanggal Acara:</strong> ${formattedDate} ${formattedTime ? `(${formattedTime})` : ''}</li>
+              <li><strong>Kategori Acara:</strong> ${kategori.charAt(0).toUpperCase() + kategori.slice(1)}</li>
+              <li><strong>Paket Layanan:</strong> ${selectedPackageName}</li>
+              <li><strong>Lokasi Acara:</strong> ${lokasi}</li>
+              <li><strong>Deskripsi Tambahan:</strong> [Detail lebih lanjut dari paket dan layanan tambahan, jika ada]</li>
+            </ul>
+            <p>Penyedia Jasa setuju untuk menyediakan layanan fotografi dan/atau videografi kepada Klien sesuai dengan paket dan detail yang disebutkan di atas.</p>
+            <p>Klien setuju untuk membayar biaya layanan sesuai dengan kesepakatan yang tercantum dalam formulir pemesanan ini.</p>
+            <p>Perjanjian ini tunduk pada Syarat & Ketentuan Layanan Filantropi Studio yang telah disetujui oleh Klien.</p>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--secondary);">Pasal 1: Lingkup Pekerjaan</h4>
+            <p>Penyedia Jasa akan menyediakan layanan fotografi dan/atau videografi sesuai paket yang dipilih oleh Klien. Rincian layanan termasuk:</p>
+            <ul>
+              <li>Durasi dokumentasi</li>
+              <li>Jumlah kru fotografer/videografer</li>
+              <li>Jenis output (foto digital, album cetak, video highlight, dll.)</li>
+              <li>Estimasi waktu pengerjaan dan penyerahan hasil</li>
+            </ul>
+            <p>Lampiran teknis dan rundown akan menjadi bagian yang tidak terpisahkan dari kontrak ini.</p>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--secondary);">Pasal 2: Jadwal dan Lokasi</h4>
+            <p>Klien wajib memberikan informasi detail tentang jadwal dan lokasi acara minimal 7 hari sebelum hari H. Perubahan jadwal atau lokasi hanya akan diterima jika disampaikan secara tertulis dan disetujui bersama. Keterlambatan dalam pemberian informasi dapat berdampak pada penurunan kualitas layanan dan bukan menjadi tanggung jawab Penyedia Jasa.</p>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--secondary);">Pasal 3: Pembayaran</h4>
+            <p>Biaya total layanan akan dituangkan dalam invoice terpisah. Ketentuan pembayaran:</p>
+            <ul>
+              <li>Down Payment (DP) sebesar 30% dari total biaya dibayarkan saat tanda tangan kontrak.</li>
+              <li>Pelunasan wajib dilakukan maksimal H+5 dari tanggal acara atau sebelum hasil akhir diserahkan.</li>
+              <li>Down Payment tidak dapat dikembalikan apabila pembatalan dilakukan oleh Klien.</li>
+            </ul>
+            <p>Jika Klien tidak melakukan pelunasan dalam waktu 14 hari setelah acara dan tidak dapat dihubungi, Penyedia Jasa berhak:</p>
+            <ul>
+              <li>Menunda penyerahan hasil</li>
+              <li>Menghapus arsip file setelah 60 hari</li>
+              <li>Menerapkan denda keterlambatan sesuai ketentuan</li>
+            </ul>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--secondary);">Pasal 4: Hasil Karya</h4>
+            <p>Hasil karya akan diserahkan dalam bentuk digital (Google Drive/USB/Online Gallery) dan/atau fisik sesuai paket. Estimasi waktu pengerjaan adalah 30-60 hari kerja sejak acara berlangsung. Penyedia Jasa akan menyimpan file cadangan selama maksimal 60 hari setelah penyerahan. Apabila file rusak atau hilang setelah penyerahan karena kesalahan Klien (hapus sendiri, kehilangan file, dll.), maka:</p>
+            <ul>
+              <li>Penyedia Jasa tidak berkewajiban untuk menyediakan kembali file</li>
+              <li>Biaya pemulihan akan dibebankan pada Klien jika file masih tersedia di arsip</li>
+            </ul>
+            <p>Jika file hilang/rusak karena kesalahan teknis dari Penyedia Jasa, maka Klien berhak atas:</p>
+            <ul>
+              <li>Kompensasi maksimal 100% dari nilai pembayaran</li>
+              <li>Dan/atau mengganti kerugian dengan kesepakatan bersama</li>
+            </ul>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--secondary);">Pasal 5: Revisi</h4>
+            <p>Klien berhak atas 3 kali revisi minor dalam waktu maksimal 7 hari setelah hasil diserahkan. Revisi minor mencakup: penggantian lagu, urutan klip, filter warna minor, dan cropping. Revisi mayor seperti penambahan footage, penggantian narasi, atau editing ulang akan dikenakan biaya tambahan. Permintaan revisi di luar waktu yang ditentukan dianggap tidak berlaku.</p>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--secondary);">Pasal 6: Force Majeure</h4>
+            <p>Kedua belah pihak dibebaskan dari tanggung jawab jika terjadi kejadian luar biasa di luar kendali (bencana alam, kerusuhan, kecelakaan, sakit mendadak, dll.). Dalam hal ini, jadwal dan kewajiban dapat dinegosiasikan ulang secara adil.</p>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--secondary);">Pasal 7: Tanggung Jawab Klien</h4>
+            <p>Klien wajib menyediakan akomodasi dan konsumsi bagi kru apabila lokasi jauh dari domisili atau berlangsung lebih dari 5 jam. Klien wajib memberikan akses tanpa hambatan selama dokumentasi berlangsung. Jika Klien atau pihak ketiga mengganggu proses dokumentasi (membatasi akses, mengatur secara berlebihan, atau intervensi teknis), maka hasil dokumentasi menjadi tanggung jawab bersama.</p>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--secondary);">Pasal 8: Ketidakhadiran dan Komunikasi</h4>
+            <p>Apabila Klien tidak memberikan kabar atau tidak hadir tanpa alasan yang sah:</p>
+            <ul>
+              <li>Jadwal layanan akan dibatalkan sepihak setelah 2 kali upaya konfirmasi gagal</li>
+              <li>DP dianggap hangus</li>
+            </ul>
+            <p>Jika komunikasi dari Klien berhenti sebelum pelunasan:</p>
+            <ul>
+              <li>Penyedia Jasa berhak menghentikan proses pengolahan hasil</li>
+              <li>Hak akses terhadap hasil dokumentasi akan ditangguhkan</li>
+            </ul>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--secondary);">Pasal 9: Hak Cipta dan Penggunaan</h4>
+            <p>Hak cipta hasil karya dimiliki oleh Penyedia Jasa. Klien memiliki hak penuh untuk menggunakan hasil dokumentasi untuk keperluan pribadi. Penyedia Jasa berhak menggunakan hasil karya untuk portofolio, promosi, dan publikasi, kecuali disepakati lain secara tertulis.</p>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--secondary);">Pasal 10: Penyelesaian Sengketa</h4>
+            <p>Semua sengketa akan diupayakan melalui musyawarah mufakat. Jika tidak tercapai, maka akan diselesaikan melalui jalur hukum sesuai hukum Republik Indonesia.</p>
+
+            <p style="margin-top: 2rem;"><strong>Penutup</strong></p>
+            <p>Perjanjian ini berlaku sejak ditandatangani oleh kedua belah pihak dan akan berakhir setelah seluruh kewajiban dipenuhi. Dengan menandatangani, kedua pihak menyatakan telah membaca, memahami, dan menyetujui seluruh isi kontrak.</p>
+            <p style="margin-top: 2rem;">_________________________<br>
+            (Tanda Tangan Klien)</p>
+            <p style="margin-top: 1rem;">_________________________<br>
+            (Tanda Tangan Perwakilan Filantropi Studio)</p>
+          `;
+          break;
+      }
+
+      titleElement.textContent = title;
+      contentElement.innerHTML = content;
+      modal.classList.add('active');
+    }
+
+    /**
+     * Menutup modal Syarat & Ketentuan, Lembar Persetujuan, atau Perjanjian Kontrak.
+     */
+    window.closeTermsContractModal = function() {
+      document.getElementById('termsContractModal').classList.remove('active');
+    }
+
+    /**
+     * Mengirim data pemesanan dari formulir klien ke Firestore.
+     * Fungsi ini sekarang hanya akan menampilkan modal konfirmasi.
+     * Pengiriman data yang sebenarnya akan dilakukan oleh `confirmSendOrder`.
+     */
+    async function submitClientOrder(event) {
+      event.preventDefault(); // Mencegah pengiriman formulir default
+
+      // Validasi input wajib
+      if (!document.getElementById('waktuAcaraDate').value ||
+          !document.getElementById('namaPemesan').value ||
+          !document.getElementById('kategori').value ||
+          !document.getElementById('paketDipilih').value ||
+          !document.getElementById('lokasi').value) {
+        showNotification('Harap lengkapi semua bidang wajib (Tanggal, Nama, Kategori, Paket, Lokasi).', 'error');
+        return;
+      }
+
+      // Validasi harga custom jika kategori custom dipilih
+      if (document.getElementById('paketDipilih').value === 'custom' && !document.getElementById('customPriceClient').value) {
+        showNotification('Harap masukkan estimasi harga untuk paket custom.', 'error');
+        return;
+      }
+
+      // Tampilkan modal konfirmasi
+      showConfirmationModal();
+    }
+
+    /**
+     * Fungsi inisialisasi aplikasi formulir klien.
+     */
+    async function initClientForm() {
+      app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+
+      try {
+        await signInAnonymously(auth);
+        userId = auth.currentUser.uid;
+        console.log("Client form initialized. Signed in anonymously. User ID:", userId);
+      } catch (error) {
+        console.error("Error during anonymous authentication for client form:", error);
+        showNotification("Gagal terhubung ke server. Formulir mungkin tidak berfungsi.", "error");
+        userId = crypto.randomUUID();
+        console.warn("Using a random UUID for client form as anonymous sign-in failed:", userId);
+      }
+
+      // Event listener untuk submit formulir (sekarang memicu modal konfirmasi)
+      document.getElementById('clientOrderForm').addEventListener('submit', submitClientOrder);
+
+      // Event listener untuk checkbox persetujuan
+      document.getElementById('agreeCheckbox').addEventListener('change', function() {
+        document.getElementById('submitOrderBtn').disabled = !this.checked;
+      });
+
+      // Panggil saat inisialisasi untuk mengisi dropdown paket awal dan mengatur visibilitas bidang kondisional
+      window.filterPackagesByCategory();
+      window.toggleConditionalFields();
+    }
+
+    document.addEventListener('DOMContentLoaded', initClientForm);
+  </script>
+</body>
+</html>
